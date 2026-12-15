@@ -25,7 +25,7 @@ pacman -S mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-sfml
 Execute the following commands within the MSYS2 UCRT64 terminal to compile the source code with optimization flags enabled:
 
 ```bash
-g++ main.cpp -o pacman.exe -O3 -lsfml-graphics -lsfml-window -lsfml-system
+g++ -std=c++17 main.cpp -o pacman.exe -O3 -lsfml-graphics -lsfml-window -lsfml-system -lsfml-audio
 ```
 
 ## Runtime Dependencies and Deployment
@@ -35,6 +35,7 @@ To distribute the application binaries independently of the MSYS2 runtime enviro
 - `libsfml-graphics-3.dll`
 - `libsfml-window-3.dll`
 - `libsfml-system-3.dll`
+- `libsfml-audio-3.dll`
 - `libstdc++-6.dll`
 - `libgcc_s_seh-1.dll`
 - `libwinpthread-1.dll`
@@ -47,6 +48,26 @@ To distribute the application binaries independently of the MSYS2 runtime enviro
 | Right Arrow | Translate Right |
 | Up Arrow | Translate Up |
 | Down Arrow | Translate Down |
+| P | Pause / Resume |
+| R | Restart (score reset) |
+
+## Custom Engine
+
+The game runs on a header-only custom engine (`engine.hpp`, included by `main.cpp` — single translation unit preserved):
+
+- **Map** — multi-format loader: built-in array, TXT (ASCII: `#` wall, `.` dot, ` ` empty, `P` Pac-Man spawn, `G` ghost spawn) and JSON (`{"width":W,"height":H,"tiles":[...]}`). Encoding auto-detected by BOM: UTF-8, UTF-16LE, UTF-16BE or raw bytes (UTF-8/CP1251 ASCII-compatible). Examples in `maps/`.
+- **PathFinder** — BFS on the tile grid with tunnel wrap; ghosts follow `nextStep` paths.
+- **Ghosts** — 4 AIs: Blinky (chase), Pinky (ambush 4 tiles ahead), Inky (flank via Blinky vector), Clyde (shy: chase far, scatter close). Scatter/Chase modes alternate every 7 seconds; staggered release from the ghost house.
+- **SoundSynth** — procedural sounds, no audio files: waka (dot), death sweep, win arpeggio (mono 44100 Hz via `sf::SoundBuffer::loadFromSamples`).
+- **Game** — loop, score/dots/lives, pause, restart, win/game-over states.
+
+Usage: `pacman.exe [map.txt|map.json]` — without arguments the built-in map is used.
+
+## Авторство
+
+Весь проект — исходный код (`main.cpp`), документация (`README.md`), структура репозитория и сборка под MSYS2 UCRT64 + SFML 3 — полностью разработан AI-агентом на платформе Arena.ai.
+
+Подпись: AI-агент Arena.ai
 
 ## Licensing
 
